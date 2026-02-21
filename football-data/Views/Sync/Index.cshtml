@@ -1,0 +1,97 @@
+@model SyncIndexViewModel
+
+<div class="card">
+    <h2>Data Synchronization</h2>
+    <p>Fetch leagues first. Then select league and season to fetch standings and fixtures.</p>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <p class="@(Model.IsError ? "error" : "ok")">@Model.Message</p>
+    }
+</div>
+
+<div class="card">
+    <h3>Step 1: Fetch Leagues</h3>
+    <form asp-action="SyncLeagues" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit">Fetch and Store Leagues</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Step 2: Fetch Standings</h3>
+    <form asp-action="SyncStandings" method="post" class="inline">
+        @Html.AntiForgeryToken()
+        <label for="leagueApiId">League</label>
+        <select id="leagueApiId" name="leagueApiId" required>
+            <option value="">Select a league</option>
+            @foreach (var league in Model.Leagues)
+            {
+                <option value="@league.ApiLeagueId">@league.Name (@league.ApiLeagueId)</option>
+            }
+        </select>
+        <label for="season">Season</label>
+        <select id="season" name="season">
+            @foreach (var season in Model.Seasons.OrderByDescending(x => x.Key))
+            {
+                <option value="@season.Key">@season.Value</option>
+            }
+        </select>
+        <button type="submit">Fetch Standings</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Step 3: Fetch Fixtures</h3>
+    <form asp-action="SyncFixtures" method="post" class="inline">
+        @Html.AntiForgeryToken()
+        <label for="leagueApiIdFixtures">League</label>
+        <select id="leagueApiIdFixtures" name="leagueApiId" required>
+            <option value="">Select a league</option>
+            @foreach (var league in Model.Leagues)
+            {
+                <option value="@league.ApiLeagueId">@league.Name (@league.ApiLeagueId)</option>
+            }
+        </select>
+        <label for="seasonFixtures">Season</label>
+        <select id="seasonFixtures" name="season">
+            @foreach (var season in Model.Seasons.OrderByDescending(x => x.Key))
+            {
+                <option value="@season.Key">@season.Value</option>
+            }
+        </select>
+        <button type="submit">Fetch Fixtures</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Synchronization Metadata</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>League</th>
+                <th>Season</th>
+                <th>Last Standings Sync (UTC)</th>
+                <th>Last Fixtures Sync (UTC)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.SyncStatuses.Count == 0)
+            {
+                <tr><td colspan="4">No synchronization metadata yet.</td></tr>
+            }
+            else
+            {
+                @foreach (var status in Model.SyncStatuses)
+                {
+                    <tr>
+                        <td>@status.LeagueName (@status.ApiLeagueId)</td>
+                        <td>@Model.Seasons[status.Season]</td>
+                        <td>@(status.LastStandingsSyncUtc?.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
+                        <td>@(status.LastFixturesSyncUtc?.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

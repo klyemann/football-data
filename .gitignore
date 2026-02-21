@@ -60,6 +60,10 @@ appsettings.Development.json
 secrets.json
 
 # Others
+*.db
+.dotnet/
+.localdotnet/
+.tools/
 *.dbmdl
 *.bak
 *.old

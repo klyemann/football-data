@@ -1,0 +1,68 @@
+@model FixturesIndexViewModel
+
+<div class="card">
+    <h2>Fixtures (Local Database)</h2>
+    <form method="get" class="inline">
+        <label for="leagueApiId">League</label>
+        <select id="leagueApiId" name="leagueApiId">
+            @foreach (var league in Model.Leagues)
+            {
+                <option value="@league.ApiLeagueId" selected="@(league.ApiLeagueId == Model.LeagueApiId)">
+                    @league.Name (@league.ApiLeagueId)
+                </option>
+            }
+        </select>
+
+        <label for="season">Season</label>
+        <select id="season" name="season">
+            @foreach (var season in Model.Seasons.OrderByDescending(x => x.Key))
+            {
+                <option value="@season.Key" selected="@(season.Key == Model.Season)">
+                    @season.Value
+                </option>
+            }
+        </select>
+        <button type="submit">Load</button>
+    </form>
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <p class="error">@Model.StatusMessage</p>
+    }
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Date (UTC)</th>
+                <th>Round</th>
+                <th>Home</th>
+                <th>Away</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Venue</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Fixtures.Count == 0)
+            {
+                <tr><td colspan="7">No data available for this selection.</td></tr>
+            }
+            else
+            {
+                @foreach (var row in Model.Fixtures)
+                {
+                    <tr>
+                        <td>@row.DateUtc.UtcDateTime.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@row.Round</td>
+                        <td>@row.HomeTeamName</td>
+                        <td>@row.AwayTeamName</td>
+                        <td>@(row.GoalsHome?.ToString() ?? "-") : @(row.GoalsAway?.ToString() ?? "-")</td>
+                        <td>@row.StatusShort</td>
+                        <td>@row.VenueName (@row.VenueCity)</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

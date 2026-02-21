@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Football Data</title>
+    <style>
+        body { font-family: Segoe UI, sans-serif; margin: 0; background: #f4f6f9; color: #152238; }
+        nav { background: #152238; padding: 12px 20px; }
+        nav a { color: #fff; margin-right: 18px; text-decoration: none; font-weight: 600; }
+        .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+        .card { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #e8edf5; }
+        .error { color: #a40000; font-weight: 700; }
+        .ok { color: #116611; font-weight: 700; }
+        form.inline { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        button { background: #152238; color: #fff; border: 0; border-radius: 4px; padding: 8px 12px; cursor: pointer; }
+        select { padding: 6px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a asp-controller="Sync" asp-action="Index">Sync Data</a>
+        <a asp-controller="Standings" asp-action="Index">Standings</a>
+        <a asp-controller="Fixtures" asp-action="Index">Fixtures</a>
+    </nav>
+    <div class="container">
+        @RenderBody()
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,76 @@
+@model StandingsIndexViewModel
+
+<div class="card">
+    <h2>League Standings (Local Database)</h2>
+    <form method="get" class="inline">
+        <label for="leagueApiId">League</label>
+        <select id="leagueApiId" name="leagueApiId">
+            @foreach (var league in Model.Leagues)
+            {
+                <option value="@league.ApiLeagueId" selected="@(league.ApiLeagueId == Model.LeagueApiId)">
+                    @league.Name (@league.ApiLeagueId)
+                </option>
+            }
+        </select>
+
+        <label for="season">Season</label>
+        <select id="season" name="season">
+            @foreach (var season in Model.Seasons.OrderByDescending(x => x.Key))
+            {
+                <option value="@season.Key" selected="@(season.Key == Model.Season)">
+                    @season.Value
+                </option>
+            }
+        </select>
+        <button type="submit">Load</button>
+    </form>
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <p class="error">@Model.StatusMessage</p>
+    }
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Team</th>
+                <th>Pts</th>
+                <th>Played</th>
+                <th>W</th>
+                <th>D</th>
+                <th>L</th>
+                <th>GF</th>
+                <th>GA</th>
+                <th>GD</th>
+                <th>Form</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Standings.Count == 0)
+            {
+                <tr><td colspan="11">No data available for this selection.</td></tr>
+            }
+            else
+            {
+                @foreach (var row in Model.Standings)
+                {
+                    <tr>
+                        <td>@row.Rank</td>
+                        <td>@row.TeamName</td>
+                        <td>@row.Points</td>
+                        <td>@row.Played</td>
+                        <td>@row.Win</td>
+                        <td>@row.Draw</td>
+                        <td>@row.Lose</td>
+                        <td>@row.GoalsFor</td>
+                        <td>@row.GoalsAgainst</td>
+                        <td>@row.GoalsDiff</td>
+                        <td>@row.Form</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
